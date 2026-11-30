@@ -28,7 +28,6 @@ This is a learning project. It is not a medical tool and must not be used for di
 .
 ├── notebooks/
 │   └── lung-cancer-prediction-llm.ipynb
-├── LICENSE
 ├── README.md
 └── requirements.txt
 ```
