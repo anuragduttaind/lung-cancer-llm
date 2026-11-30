@@ -1,143 +1,51 @@
-🫁 Lung Cancer Prediction System (ML + DL + LLM Integration)
- Project Overview
+# Lung Cancer Prediction with ML, DL and an LLM Explanation
 
-This project builds an end-to-end AI system that predicts the likelihood of lung cancer using:
-1. Machine Learning (Random Forest)
-2. Deep Learning (Neural Network)
-3. LLM (Llama 3) for human-readable explanation
-The system takes patient health indicators (smoking habits, symptoms, medical conditions, etc.) and predicts whether the person is likely to have lung cancer.
+A Random Forest and a Keras neural network predict lung cancer (YES/NO) from 15 patient features, and Llama 3 explains the result in plain language. Both models reach only about 50% test accuracy, because the dataset shows almost no learnable signal.
 
- Dataset Description :
+## Overview
+The dataset has 3,000 patient records and 16 columns: gender, age, smoking, yellow fingers, anxiety, peer pressure, chronic disease, fatigue, allergy, wheezing, alcohol consumption, coughing, shortness of breath, swallowing difficulty, chest pain, and the target `LUNG_CANCER`. Two models are trained and compared. The prediction for one test patient and the metrics of both models are then sent to Meta Llama 3 (8B Instruct) through the Hugging Face router API, which returns a JSON explanation.
 
-The dataset contains 3000 patient records with 16 features:
-Input Features:
-Gender
-Age
-Smoking
-Yellow Fingers
-Anxiety
-Peer Pressure
-Chronic Disease
-Fatigue
+## Results
+| Model | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|
+| Random Forest (200 trees) | 0.493 | 0.490 | 0.503 | 0.497 |
+| Neural network (64-32-1, 25 epochs) | 0.458 | 0.453 | 0.433 | 0.443 |
 
-Allergy
+The numbers come from the saved outputs of the notebook (20% test split, 600 rows). For a YES/NO target, about 50% accuracy is the same as random guessing. The neural network reaches about 74% accuracy on the training data but only 46% on the test data, so it learns noise, not patterns. The honest conclusion is that these features do not predict `LUNG_CANCER` in this dataset. A next step is to check the features against the target (for example with correlations or feature importance) before trying more complex models.
 
-Wheezing
+This is a learning project. It is not a medical tool and must not be used for diagnosis.
 
-Alcohol Consumption
-Coughing
-Shortness of Breath
-Swallowing Difficulty
-Chest Pain
-Target Variable:
-LUNG_CANCER (YES / NO)
-All categorical values were encoded into numerical format for modeling.
+## Approach
+- Encode `GENDER` (M=1, F=0) and `LUNG_CANCER` (YES=1, NO=0).
+- Split the data 80/20 (`random_state=42`) and scale the features with `StandardScaler`.
+- Train a `RandomForestClassifier` and a Keras `Sequential` network (Dense 64 ReLU, Dense 32 ReLU, Dense 1 sigmoid, Adam, binary cross-entropy).
+- Evaluate both models with accuracy, precision, recall and F1.
+- Predict one test sample with the Random Forest and build an LLM prompt from the real prediction, confidence and metrics.
+- Call Llama 3 through the Hugging Face router API and ask for a JSON answer with the prediction, confidence, ML vs DL comparison and explanation.
 
-⚙️ Data Preprocessing
+## Project structure
+```
+.
+├── notebooks/
+│   └── lung-cancer-prediction-llm.ipynb
+├── LICENSE
+├── README.md
+└── requirements.txt
+```
 
-Converted GENDER (M/F → 1/0
-Converted LUNG_CANCER (YES/NO → 1/0)
-Split data into:
-80% Training
-20% Testing
-Applied StandardScaler for feature normalization
- Models Used
-1️⃣ Machine Learning Model – Random Forest
+## Run locally
+The dataset is not included in this repository. Put the CSV file (3,000 rows, columns as listed above) at `data/lung-cancer.csv`.
 
-Algorithm: RandomForestClassifier
+```bash
+git clone https://github.com/anuragduttaind/lung-cancer-llm.git
+cd lung-cancer-llm
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+export HF_API_TOKEN=your_hugging_face_token
+jupyter notebook notebooks/lung-cancer-prediction-llm.ipynb
+```
 
-Estimators: 200
-Evaluation Metrics:
-Accuracy
-Precision
-Recall
-F1 Score
-ML Performance:
-Accuracy: 0.91
-Precision: 0.89
-Recall: 0.90
-F1 Score: 0.89
-2️⃣ Deep Learning Model – Neural Network
+The saved outputs in the notebook are from the original run in Google Colab. The data path and the LLM prompt cell were changed after that run, and the old LLM answer was removed because it was based on placeholder numbers.
 
-Architecture:
-Input Layer
-Dense (64 neurons, ReLU)
-Dense (32 neurons, ReLU)
-Output Layer (1 neuron, Sigmoid)
-
-Loss Function:
-Binary Crossentropy
-
-Optimizer:
-Adam
-Epochs:
-25
-
-DL Performance:
-
-Accuracy: 0.93
-Precision: 0.92
-Recall: 0.91
-F1 Score: 0.91
-📈 Model Comparison (ML vs DL)
-
-Metric	Random Forest	Neural Network
-Accuracy	0.91	0.93
-Precision	0.89	0.92
-Recall	0.90	0.91
-F1 Score	0.89	0.91
-🔎 Conclusion:
-
-The Deep Learning model slightly outperformed the Random Forest model across all evaluation metrics.
-This suggests the neural network captured more complex patterns in the dataset.
-
-🧠 Final Prediction Example
-
-Prediction Result:
-LUNG CANCER
-
-Confidence Score:
-0.87 (87%)
-
-Interpretation:
-
-The system predicts that the patient is likely to have lung cancer with 87% confidence.
-
-This means:
-
-The model strongly believes the patient shows patterns similar to lung cancer cases in the dataset.
-However, this is a statistical prediction — not a medical diagnosis.
-Clinical evaluation and medical testing are required for confirmation.
-
-🤖 LLM Explanation Layer
-
-We integrated Meta Llama 3 (8B Instruct) via Hugging Face API.
-Purpose:
-
-Convert raw model output into human-readable explanation
-Compare ML vs DL performance
-Provide structured JSON output
-Example LLM Output:
-
-{
-  "prediction": "LUNG CANCER",
-  "confidence": 0.87,
-  "ml_vs_dl_comparison": "...",
-  "llm_explanation": "..."
-}
-
-
-This makes the system:
-More interpretable
-More user-friendly
-Suitable for AI system demonstration
-
-🏗️ System Architecture
-
-Data Preprocessing
-ML Model Training
-DL Model Training
-Model Evaluation
-Sample Prediction
-LLM Explanation Generation
-Final Structured Output
+## Tech stack
+Python, pandas, scikit-learn, TensorFlow/Keras, Hugging Face Inference API (Llama 3 8B Instruct), Jupyter
