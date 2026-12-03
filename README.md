@@ -5,6 +5,18 @@ A Random Forest and a Keras neural network predict lung cancer (YES/NO) from 15 
 ## Overview
 The dataset has 3,000 patient records and 16 columns: gender, age, smoking, yellow fingers, anxiety, peer pressure, chronic disease, fatigue, allergy, wheezing, alcohol consumption, coughing, shortness of breath, swallowing difficulty, chest pain, and the target `LUNG_CANCER`. Two models are trained and compared. The prediction for one test patient and the metrics of both models are then sent to Meta Llama 3 (8B Instruct) through the Hugging Face router API, which returns a JSON explanation.
 
+## Pipeline
+```mermaid
+flowchart LR
+    D[3,000 patient records<br/>15 features] --> P[Encode, split 80/20,<br/>StandardScaler]
+    P --> RF[Random Forest<br/>200 trees]
+    P --> NN[Keras network<br/>64-32-1]
+    RF --> M[Prediction, confidence<br/>and metrics]
+    NN --> M
+    M --> LLM[Llama 3 8B Instruct]
+    LLM --> J[JSON explanation<br/>in plain language]
+```
+
 ## Results
 | Model | Accuracy | Precision | Recall | F1 |
 |---|---|---|---|---|
